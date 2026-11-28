@@ -100,4 +100,6 @@ The repository structure, metadata, internal links, 30 style documents, project 
 
 ## License
 
-No license is currently specified. Add an appropriate license before public distribution.
+Copyright (c) 2026 Rohan
+
+This project is licensed under the [MIT License](LICENSE).
