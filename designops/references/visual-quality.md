@@ -38,4 +38,6 @@ Fix in this order unless user impact dictates otherwise:
 
 ## Quality Gate
 
+Apply the mandatory [Anti-Slop Quality Gate](anti-slop-gate.md). Use [Design Direction Recipes](design-direction-recipes.md) when the product needs a distinctive starting point instead of a generic SaaS aesthetic.
+
 Compare the rendered result against requirements and references. Do not judge quality from source code alone, and do not keep changing a design after meaningful defects are resolved.

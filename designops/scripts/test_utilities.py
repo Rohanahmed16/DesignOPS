@@ -9,6 +9,8 @@ sys.path.insert(0, str(SCRIPTS))
 
 from frontend_exposure_scan import scan_frontend
 from inspect_project import inspect_project
+from scan_slop_patterns import scan_slop_patterns
+from sample_inspiration import load_manifest, sample_entries
 from verify_assets import verify_assets
 
 
@@ -79,6 +81,70 @@ class FrontendExposureTests(unittest.TestCase):
             result = scan_frontend(root)
 
             self.assertEqual(result["summary"]["findings"], 0)
+
+
+class SlopPatternTests(unittest.TestCase):
+    def test_detects_common_generic_design_signals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "styles.css").write_text(
+                ".hero { background: linear-gradient(135deg, #8b5cf6, #3b82f6); "
+                "border-radius: 48px; backdrop-filter: blur(20px); }\n"
+                ".title { background-clip: text; }\n",
+                encoding="utf-8",
+            )
+            (root / "index.html").write_text(
+                "<h1>Supercharge your workflow</h1><a>Get started</a><a>Learn more</a>",
+                encoding="utf-8",
+            )
+
+            result = scan_slop_patterns(root)
+
+            self.assertIn("purple-gradient", result["summary"]["rules"])
+            self.assertIn("gradient-text", result["summary"]["rules"])
+            self.assertIn("glass-surface", result["summary"]["rules"])
+            self.assertIn("oversized-radius", result["summary"]["rules"])
+            self.assertIn("generic-copy", result["summary"]["rules"])
+            self.assertIn("paired-generic-ctas", result["summary"]["rules"])
+            self.assertGreaterEqual(result["summary"]["high"], 1)
+
+    def test_does_not_flag_restrained_styles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "styles.css").write_text(
+                ":root { --paper: #f3efe5; --ink: #181816; --accent: #d9502b; }\n"
+                ".card { border-radius: 8px; border: 1px solid var(--ink); }",
+                encoding="utf-8",
+            )
+
+            result = scan_slop_patterns(root)
+
+            self.assertEqual(result["summary"]["signals"], 0)
+
+
+class InspirationSamplerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_manifest(SCRIPTS.parent / "assets" / "inspiration-sites.json")
+
+    def test_manifest_has_100_unique_sites(self):
+        self.assertEqual(len(self.entries), 100)
+        self.assertEqual(len({entry["url"] for entry in self.entries}), 100)
+
+    def test_same_seed_is_reproducible(self):
+        first, _ = sample_entries(self.entries, count=5, seed=42)
+        second, _ = sample_entries(self.entries, count=5, seed=42)
+        self.assertEqual([entry["url"] for entry in first], [entry["url"] for entry in second])
+
+    def test_filters_are_respected(self):
+        sampled, pool_size = sample_entries(self.entries, count=3, categories=["dashboard"], styles=["dark"], seed=7)
+        self.assertGreaterEqual(pool_size, 3)
+        self.assertTrue(all(entry["category"] == "dashboard" for entry in sampled))
+        self.assertTrue(all("dark" in entry["styles"] for entry in sampled))
+
+    def test_impossible_count_is_rejected(self):
+        with self.assertRaises(ValueError):
+            sample_entries(self.entries, count=101, seed=1)
 
 
 if __name__ == "__main__":

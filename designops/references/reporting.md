@@ -30,6 +30,25 @@ List pages, routes, browser tooling, and viewport widths actually inspected. If 
 
 Describe important issues found and fixed.
 
+### Anti-Slop Audit
+
+- State the selected direction and distinctive design decisions.
+- List critical generic-design triggers found before refinement.
+- Describe the changes made to resolve them.
+- Report six-dimension scores before and after when rendered inspection occurred.
+- Explain any retained trigger and its explicit user or brand justification.
+- State when rendered critique or scoring was not performed.
+
+### Reference Synthesis
+
+When inspiration sampling was used, include:
+
+- Sampling command, filters, and seed.
+- References actually inspected.
+- Principles extracted and how they were adapted.
+- References unavailable or not inspected.
+- Confirmation that no proprietary code, copy, logos, or assets were copied.
+
 ### Unresolved Issues
 
 State incomplete work, remaining defects, missing assets, unavailable tools, and risks.

@@ -16,6 +16,8 @@ Act as a product-aware designer and frontend engineer. Build or refine real inte
 - Follow the user's vision and explicit style requests. Ask only concise questions that block essential decisions.
 - Preserve the existing framework, architecture, assets, and working behavior during refinement.
 - Give every major design decision a product, content, usability, accessibility, or technical reason.
+- Apply the [Anti-Slop Quality Gate](references/anti-slop-gate.md) to every build and visual refinement; generic templates do not pass.
+- Use the [Inspiration Sampling System](references/inspiration-system.md) when style direction is uncertain, the user requests inspiration, or the current result looks generic.
 - Implement real behavior for every visible control. Never present placeholders as complete.
 - Use professional icons for actions, genuine assets for brands, and text for labels. Never use emojis as interface icons.
 - Never expose secrets, private records, internal errors, tokens, or credentials.
@@ -27,29 +29,45 @@ Act as a product-aware designer and frontend engineer. Build or refine real inte
 1. Classify the request as **Build** or **Refine**.
 2. Inspect the workspace, project instructions, framework, routes, assets, and existing functionality.
 3. Read [Product and Design Intelligence](references/product-and-design-intelligence.md).
-4. Select a primary style intentionally. Read [UI Styles](references/styles.md), then only the selected style document.
-5. Load the feature references relevant to the task from the resource map below.
-6. Establish the implementation scope and success criteria before editing.
+4. Read [Anti-Slop Quality Gate](references/anti-slop-gate.md) and write the direction lock before implementation.
+5. Select a primary style intentionally. Read [UI Styles](references/styles.md), then only the selected style document. Use [Design Direction Recipes](references/design-direction-recipes.md) when a distinctive non-generic starting point is needed.
+6. When inspiration is needed, read [Inspiration Sampling System](references/inspiration-system.md), sample 6–8 references, inspect the rendered sites, and extract principles before synthesizing.
+7. Load the feature references relevant to the task from the resource map below.
+8. Establish the implementation scope and success criteria before editing.
+
+## Anti-Slop Gate
+
+1. Lock a product-specific direction with three distinctive decisions and three rejected defaults.
+2. When inspiration is needed, sample real references and extract transferable principles instead of copying layouts or effects.
+3. Audit structure for template composition, meaningless cards, fake data, decorative effects, and nonfunctional controls.
+4. Inspect rendered desktop and mobile screenshots.
+5. Score product specificity, hierarchy, color/material, typography, content/evidence, and interaction/responsiveness from 0 to 2.
+6. Pass only with at least 10 of 12, no zero score, and no unexplained critical slop trigger.
+7. Revise the weakest dimension before adding more decoration.
+
+Use `scripts/scan_slop_patterns.py` only as a source-level signal scanner. It cannot judge visual quality and never replaces rendered critique.
 
 ## Build Workflow
 
 1. Define the product purpose, audience, primary journeys, required pages, content hierarchy, and functional requirements.
 2. Inspect any existing project and user-provided references before choosing an architecture.
 3. Select the style, layout model, design tokens, component boundaries, and required assets.
-4. Implement pages, responsive composition, states, accessibility, and actual interactions.
-5. Connect backend behavior only when required; keep authorization and validation on the server.
-6. Run the application and existing checks.
-7. Inspect the rendered pages, interactions, console, network failures, and responsive behavior.
-8. Correct defects and repeat inspection until required behavior is reasonably achieved.
+4. Complete the direction lock and structural audit before visual polish.
+5. Implement pages, responsive composition, states, accessibility, and actual interactions.
+6. Connect backend behavior only when required; keep authorization and validation on the server.
+7. Run the application and existing checks.
+8. Inspect the rendered pages, interactions, console, network failures, responsive behavior, and anti-slop score.
+9. Correct defects and repeat inspection until required behavior and the quality gate pass.
 
 ## Refinement Workflow
 
 1. Inspect the project and rendered interface before changing anything.
-2. Identify visual, functional, responsive, accessibility, performance, and security defects.
-3. Prioritize defects by user impact and implementation risk.
-4. Make focused changes that preserve working features and unrelated pages.
-5. Retest affected behavior, inspect updated screenshots, and check for regressions.
-6. Report corrected defects, remaining limitations, and the exact verification scope.
+2. Identify visual, functional, responsive, accessibility, performance, security, and anti-slop defects.
+3. Score the current rendered result with the Anti-Slop Quality Gate.
+4. Prioritize defects by user impact and implementation risk.
+5. Make focused changes that preserve working features and unrelated pages.
+6. Retest affected behavior, inspect updated screenshots, rescore the result, and check for regressions.
+7. Report corrected defects, before/after scores, remaining limitations, and the exact verification scope.
 
 ## Browser and Verification Rules
 
@@ -57,7 +75,8 @@ Act as a product-aware designer and frontend engineer. Build or refine real inte
 - Use available browser automation to open relevant pages, capture screenshots, exercise controls, and inspect console and network errors.
 - Test desktop, tablet, and mobile compositions using the widths in [Responsive Design](references/responsive-design.md) when tooling supports them.
 - Check keyboard operation, focus visibility, touch targets, overflow, clipping, image distortion, and reduced-motion behavior.
-- If browser automation is unavailable, say visual inspection was not performed; do not imply otherwise.
+- Critique desktop and mobile screenshots for generic template patterns and score all six Anti-Slop Quality Gate dimensions.
+- If browser automation is unavailable, say visual inspection and rendered anti-slop scoring were not performed; do not imply otherwise.
 - Follow the loop in [Continuous Refinement](references/continuous-refinement.md).
 
 ## Resource Map
@@ -65,6 +84,9 @@ Act as a product-aware designer and frontend engineer. Build or refine real inte
 Load only what the task needs:
 
 - Product discovery and decisions: [Product and Design Intelligence](references/product-and-design-intelligence.md)
+- Mandatory generic-design rejection and scoring: [Anti-Slop Quality Gate](references/anti-slop-gate.md)
+- Distinctive non-purple starting points: [Design Direction Recipes](references/design-direction-recipes.md)
+- Real-site inspiration sampling and principle extraction: [Inspiration Sampling System](references/inspiration-system.md)
 - Style selection and all 30 style links: [UI Styles](references/styles.md)
 - Tokens and components: [Design System](references/design-system.md)
 - Hierarchy and composition: [Layout and Composition](references/layout-and-composition.md)
@@ -85,10 +107,12 @@ Use standard-library utilities when they add deterministic value:
 - `python scripts/inspect_project.py <project-path> --json` — summarize structure and detect common stacks.
 - `python scripts/verify_assets.py <project-path> --json` — check referenced local assets; add `--check-remote` only when remote verification is needed.
 - `python scripts/frontend_exposure_scan.py <project-path> --json` — report likely secret patterns without printing secret values.
+- `python scripts/scan_slop_patterns.py <project-path> --json` — report common generic-design signals; add `--strict` to fail on findings.
+- `python scripts/sample_inspiration.py --count 6 --seed 42 --format markdown` — sample curated real-site references for principle extraction.
 - `python -m unittest discover -s scripts -p 'test_*.py'` — run utility tests from the skill directory.
 
 Store temporary screenshots, logs, and reports outside the user's project by default. Utilities provide evidence, not guarantees.
 
 ## Final Report
 
-Use [Reporting](references/reporting.md). Distinguish implemented, tested, visually inspected, verified, and not verified. Never claim perfection or complete application security.
+Use [Reporting](references/reporting.md). Distinguish implemented, tested, visually inspected, verified, and not verified. Include the Anti-Slop Audit with selected direction, triggers found, corrections, scores, and retained exceptions. Include Reference Synthesis when inspiration sampling was used. Never claim perfection or complete application security.
