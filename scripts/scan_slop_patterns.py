@@ -28,6 +28,38 @@ RULES = (
 CTA_PAIR = re.compile(r"\b(?:get\s+started|start\s+now)\b", re.I)
 SECONDARY_CTA = re.compile(r"\b(?:learn\s+more|discover\s+more|explore\s+more)\b", re.I)
 
+# Implementation talk that leaks into visible copy. The interface describes the
+# product, not the tooling that produced it.
+STACK_TALK = re.compile(
+    r"\b(?:"
+    r"no\s+(?:framework|build\s+step|dependencies|libraries|backend|server)\b"
+    r"|built\s+(?:with|in|on)\s+(?:react|vue|svelte|angular|next\.?js|nuxt|astro|jquery|tailwind|bootstrap|html|css|javascript)\b"
+    r"|powered\s+by\s+(?:react|vue|next|node|openai|gpt)\b"
+    r"|made\s+(?:with|in)\s+(?:react|vue|svelte|angular|html|css|javascript|love)\b"
+    r"|vanilla\s+(?:js|javascript|html|css)\b"
+    r"|static\s+(?:site|page|html)\b"
+    r")",
+    re.I,
+)
+
+JS_LIKE = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte"}
+
+
+def strip_comments(text, suffix):
+    """Blank out comments, preserving newlines so reported line numbers stay accurate.
+
+    Notes about the implementation belong in source, not in the interface, so a
+    comment mentioning the stack must not be reported as visible copy.
+    """
+    def blank(match):
+        return "\n" * match.group(0).count("\n")
+
+    out = re.sub(r"<!--.*?-->", blank, text, flags=re.S)
+    out = re.sub(r"/\*.*?\*/", blank, out, flags=re.S)
+    if suffix.lower() in JS_LIKE:
+        out = re.sub(r"^\s*//.*$", blank, out, flags=re.M)
+    return out
+
 
 def iter_source_files(root):
     root = Path(root)
@@ -55,6 +87,14 @@ def scan_file(path):
                 "rule": rule,
                 "severity": severity,
             })
+    visible = strip_comments(text, path.suffix)
+    for match in STACK_TALK.finditer(visible):
+        findings.append({
+            "path": str(path),
+            "line": visible.count("\n", 0, match.start()) + 1,
+            "rule": "stack-talk-in-copy",
+            "severity": "medium",
+        })
     if CTA_PAIR.search(text) and SECONDARY_CTA.search(text):
         findings.append({"path": str(path), "line": 1, "rule": "paired-generic-ctas", "severity": "medium"})
     return findings, None

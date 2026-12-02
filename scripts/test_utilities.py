@@ -121,6 +121,38 @@ class SlopPatternTests(unittest.TestCase):
 
             self.assertEqual(result["summary"]["signals"], 0)
 
+    def test_flags_stack_talk_in_visible_copy_but_not_in_comments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "index.html").write_text(
+                "<footer>Built as a static page. No framework, no build step.</footer>",
+                encoding="utf-8",
+            )
+            (root / "app.js").write_text(
+                "/* rewrites every link: no framework, no build step, no network */\n"
+                "// built with react stays in a comment\n"
+                "export const ready = true;\n",
+                encoding="utf-8",
+            )
+
+            result = scan_slop_patterns(root)
+
+            self.assertIn("stack-talk-in-copy", result["summary"]["rules"])
+            flagged = [f for f in result["findings"] if f["rule"] == "stack-talk-in-copy"]
+            self.assertTrue(all(f["path"].endswith("index.html") for f in flagged))
+            self.assertTrue(all(f["line"] == 1 for f in flagged))
+
+    def test_does_not_flag_unrelated_prose_as_stack_talk(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "index.html").write_text(
+                "<p>We built this for you. Static analysis is harder than it looks.</p>",
+                encoding="utf-8",
+            )
+
+            result = scan_slop_patterns(root)
+
+            self.assertEqual(result["summary"]["signals"], 0)
 
 class InspirationSamplerTests(unittest.TestCase):
     @classmethod

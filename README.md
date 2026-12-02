@@ -14,24 +14,29 @@ The skill includes 30 dedicated UI style guides, focused references for design s
 - Seven distinctive non-purple design direction recipes.
 - Thirty independently documented UI styles.
 - Design system, layout, dashboard, accessibility, responsive, and security guidance.
+- Sizing, density, and responsive element-scaling rules built on shared scales.
+- Ornament-budget guidance that keeps interfaces crafted instead of over-plain.
+- Permission-gated use of Watermelon UI, React Bits, and Uiverse as component sources.
 - Rendered-page inspection and continuous refinement rules.
 - Standard-library Python utilities with tests.
 - Clear reporting requirements for implemented, tested, inspected, and verified work.
 
 ## Installation
 
-Copy the visible `designops` directory into a project-level Qoder skills folder:
+This repository root is the skill. Copy it into a project-level Qoder skills folder:
 
 ```bash
-mkdir -p .qoder/skills
-cp -R designops .qoder/skills/designops
+mkdir -p .qoder/skills/designops
+cp SKILL.md .qoder/skills/designops/
+cp -R references scripts assets .qoder/skills/designops/
 ```
 
 For a user-level installation:
 
 ```bash
-mkdir -p "$HOME/.qoder/skills"
-cp -R designops "$HOME/.qoder/skills/designops"
+mkdir -p "$HOME/.qoder/skills/designops"
+cp SKILL.md "$HOME/.qoder/skills/designops/"
+cp -R references scripts assets "$HOME/.qoder/skills/designops/"
 ```
 
 Restart the session or run `/skills reload`, then invoke the skill:
@@ -44,45 +49,57 @@ Restart the session or run `/skills reload`, then invoke the skill:
 ## Repository Structure
 
 ```text
-designops/
+.
 ├── SKILL.md
 ├── assets/
 │   └── inspiration-sites.json
 ├── references/
-│   ├── anti-slop-gate.md
-│   ├── browser-inspection.md
-│   ├── continuous-refinement.md
-│   ├── dashboard-design.md
-│   ├── design-direction-recipes.md
-│   ├── design-system.md
-│   ├── frontend-engineering.md
-│   ├── icons-brand-assets.md
-│   ├── inspiration-system.md
-│   ├── layout-and-composition.md
-│   ├── product-and-design-intelligence.md
-│   ├── reporting.md
-│   ├── responsive-design.md
-│   ├── security.md
-│   ├── styles.md
-│   ├── visual-quality.md
-│   └── styles/
-│       ├── 01-photorealistic-ui.md
-│       ├── ...
-│       └── 30-motion-driven-ui.md
-└── scripts/
-    ├── inspect_project.py
-    ├── verify_assets.py
-    ├── frontend_exposure_scan.py
-    ├── sample_inspiration.py
-    ├── scan_slop_patterns.py
-    └── test_utilities.py
+│   ├── 01-discovery/
+│   │   └── product-and-design-intelligence.md
+│   ├── 02-quality-gate/
+│   │   ├── anti-slop-gate.md
+│   │   └── visual-quality.md
+│   ├── 03-direction/
+│   │   ├── design-direction-recipes.md
+│   │   ├── inspiration-system.md
+│   │   ├── styles.md
+│   │   └── styles/
+│   │       ├── 01-photorealistic-ui.md
+│   │       ├── ...
+│   │       └── 30-motion-driven-ui.md
+│   ├── 04-construction/
+│   │   ├── aesthetics-and-ornament.md
+│   │   ├── dashboard-design.md
+│   │   ├── design-system.md
+│   │   ├── external-component-sources.md
+│   │   ├── frontend-engineering.md
+│   │   ├── icons-brand-assets.md
+│   │   ├── layout-and-composition.md
+│   │   ├── responsive-design.md
+│   │   ├── security.md
+│   │   └── sizing-and-density.md
+│   └── 05-verification/
+│       ├── browser-inspection.md
+│       ├── continuous-refinement.md
+│       └── reporting.md
+├── scripts/
+│   ├── inspect_project.py
+│   ├── verify_assets.py
+│   ├── frontend_exposure_scan.py
+│   ├── sample_inspiration.py
+│   ├── scan_slop_patterns.py
+│   └── test_utilities.py
+├── LICENSE
+└── README.md
 ```
 
-The root `.qoder/` directory is ignored because it contains the local project-level runtime copy. The `designops/` directory is the version-controlled source.
+The numbered reference folders follow the skill's operating order: understand the product, apply the quality gate, choose a direction, construct the interface, then verify the result.
+
+The root `.qoder/` directory is ignored because it contains the local project-level runtime copy. The repository root is the version-controlled source of the skill.
 
 ## Python Utilities
 
-Run these commands from the `designops` directory:
+Run these commands from the repository root:
 
 ```bash
 python scripts/inspect_project.py /path/to/project --json

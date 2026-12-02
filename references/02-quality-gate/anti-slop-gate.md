@@ -27,6 +27,7 @@ Before visual polish, verify:
 - Color roles, type hierarchy, spacing, and component geometry are consistent.
 - Every visible control has real behavior and every metric or chart has meaningful data.
 - At least one memorable, product-specific design decision is present.
+- Visible copy describes the product and what the user gets. No framework, library, language, build tool, or other implementation detail appears anywhere in the interface.
 
 ## Critical Slop Triggers
 
@@ -39,6 +40,7 @@ Treat these as revision triggers unless the user explicitly requested them or a 
 - Excessive rounding, nested cards, shadows, borders, or floating elements.
 - Fake statistics, decorative charts, invented testimonials, or meaningless dashboard widgets.
 - Generic copy such as “supercharge,” “revolutionize,” “seamlessly,” “unlock,” or “elevate.”
+- Visible copy that names the implementation — frameworks, libraries, languages, build tools, or claims such as “no framework, no build step.” The interface is not the place to describe how it was built.
 - Stock imagery, icon rows, or animation that could belong to any product.
 - Controls that look functional but do nothing.
 
