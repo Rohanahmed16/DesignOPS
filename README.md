@@ -124,7 +124,7 @@ python -m py_compile scripts/inspect_project.py scripts/verify_assets.py scripts
 
 ## Requirements
 
-- Qoder Desktop or Qoder CLI for skill activation.
+- Claude Code or Desktop, Opencode Desktop for skill activation.
 - Python 3.9 or newer for the bundled utilities.
 - Browser automation and project tooling when rendered-page inspection is required.
 
